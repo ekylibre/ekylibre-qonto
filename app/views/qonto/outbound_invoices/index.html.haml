@@ -23,4 +23,4 @@
             %td= outbound.submitted_at&.l
             %td.right-align
               - if outbound.failed?
-                = link_to :resend_einvoice.tl, qonto_send_sale_einvoice_path(outbound.sale), method: :post, class: 'btn btn-warning btn-xs'
+                = link_to :resend_einvoice.tl, qonto_send_sale_einvoice_path(outbound.sale), method: :post, class: 'btn btn-warning btn-sm'

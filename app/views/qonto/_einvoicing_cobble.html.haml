@@ -4,27 +4,32 @@
     - if outbound
       = render 'qonto/einvoicing_timeline', outbound: outbound
       -# Progressive enhancement: poll the server-rendered timeline while the
-      -# emission is in progress. Inlined (no Sprockets asset) and Turbolinks-safe.
+      -# emission is in progress (native DOM + fetch, Turbo-safe).
       :javascript
         (function () {
           'use strict';
+          if (window.qontoEinvoicingStop) { window.qontoEinvoicingStop(); }
           var timer = null;
           function stop() { if (timer) { clearInterval(timer); timer = null; } }
           function tick() {
-            var $el = $('.einvoicing-timeline[data-poll="true"]');
-            if (!$el.length) { stop(); return; }
-            $.getJSON($el.data('poll-url'), function (data) {
-              var $cur = $('.einvoicing-timeline');
-              if ($cur.length) { $cur.replaceWith(data.html); }
-              if (!data.in_progress) { stop(); }
-            });
+            var element = document.querySelector('.einvoicing-timeline[data-poll="true"]');
+            if (!element) { stop(); return; }
+            fetch(element.dataset.pollUrl, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+              .then(function (response) { return response.ok ? response.json() : null; })
+              .then(function (data) {
+                if (!data) { return; }
+                var current = document.querySelector('.einvoicing-timeline');
+                if (current) { current.outerHTML = data.html; }
+                if (!data.in_progress) { stop(); }
+              });
           }
           function start() {
             stop();
-            if ($('.einvoicing-timeline[data-poll="true"]').length) { timer = setInterval(tick, 15000); }
+            if (document.querySelector('.einvoicing-timeline[data-poll="true"]')) { timer = setInterval(tick, 15000); }
           }
-          $(document).off('turbolinks:load.qontoEinvoicing').on('turbolinks:load.qontoEinvoicing', start);
-          $(document).off('turbolinks:before-cache.qontoEinvoicing').on('turbolinks:before-cache.qontoEinvoicing', stop);
+          window.qontoEinvoicingStop = stop;
+          document.addEventListener('turbo:before-cache', stop, { once: true });
+          document.addEventListener('turbo:visit', stop, { once: true });
           start();
         })();
     - else

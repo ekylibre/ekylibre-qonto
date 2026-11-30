@@ -29,12 +29,12 @@
                 - if invoice.to_review?
                   = simple_form_for invoice, url: attach_supplier_qonto_inbound_invoice_path(invoice), method: :post, builder: Backend::FormBuilder, html: { class: 'form-inline qonto-attach-supplier' } do |f|
                     = f.referenced_association :entity, source: { controller: '/backend/entities', action: :unroll, scope: :suppliers }, new: { controller: '/backend/entities', action: :new }, label: false, placeholder: :associate_a_supplier.tl
-                    = f.submit :associate.tl, class: 'btn btn-default btn-xs'
+                    = f.submit :associate.tl, class: 'btn btn-secondary btn-sm'
             %td= invoice.invoice_number
             %td.right-align= "#{invoice.amount} #{invoice.currency}"
             %td.right-align
               - if invoice.to_review?
-                = link_to :create_the_purchase.tl, create_purchase_qonto_inbound_invoice_path(invoice), method: :post, class: 'btn btn-primary btn-xs'
-                = link_to :ignore.tl, ignore_qonto_inbound_invoice_path(invoice), method: :post, class: 'btn btn-default btn-xs'
+                = link_to :create_the_purchase.tl, create_purchase_qonto_inbound_invoice_path(invoice), method: :post, class: 'btn btn-primary btn-sm'
+                = link_to :ignore.tl, ignore_qonto_inbound_invoice_path(invoice), method: :post, class: 'btn btn-secondary btn-sm'
               - elsif invoice.matched? && invoice.purchase_id
-                = link_to :view_the_purchase.tl, backend_purchase_path(invoice.purchase_id), class: 'btn btn-default btn-xs'
+                = link_to :view_the_purchase.tl, backend_purchase_path(invoice.purchase_id), class: 'btn btn-secondary btn-sm'

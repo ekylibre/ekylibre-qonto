@@ -2,9 +2,6 @@ require 'ekylibre-qonto/ext_navigation'
 
 module EkylibreQonto
   class Engine < ::Rails::Engine
-    initializer 'ekylibre-qonto.assets.precompile' do |app|
-      app.config.assets.precompile += %w[integrations/qonto.png]
-    end
 
     initializer 'ekylibre-qonto.i18n' do |app|
       app.config.i18n.load_path += Dir[EkylibreQonto::Engine.root.join('config', 'locales', '**', '*.yml')]
@@ -21,7 +18,7 @@ module EkylibreQonto
     # S1 — compliance banner: shown at the top of the pages where e-invoicing
     # reception matters, whenever the tenant is not connected to a PA.
     initializer 'ekylibre-qonto.einvoicing_banner' do |_app|
-      %w[backend/sales#index backend/purchases#index qonto/inbound_invoices#index].each do |target|
+      %w[backend/sales#index backend/purchases#index backend/purchase_invoices#index qonto/inbound_invoices#index].each do |target|
         Ekylibre::View::Addon.add(:extensions_content_top, 'qonto/einvoicing_banner', to: target)
       end
     end
@@ -36,7 +33,7 @@ module EkylibreQonto
 
     # S2 — emission button + lifecycle timeline cobble on the sale page.
     # The timeline's progressive-polling JS is inlined in the cobble partial
-    # (no new Sprockets asset dir → no server restart to register it).
+    # (no separate asset to register).
     initializer 'ekylibre-qonto.einvoicing_emission_toolbar' do |_app|
       Ekylibre::View::Addon.add(:main_toolbar, 'qonto/einvoicing_toolbar', to: 'backend/sales#show')
       Ekylibre::View::Addon.add(:cobbler, 'qonto/einvoicing_cobble', to: 'backend/sales#show')

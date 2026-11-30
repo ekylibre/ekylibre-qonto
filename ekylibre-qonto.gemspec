@@ -16,4 +16,5 @@ Gem::Specification.new do |s|
   s.files = Dir['{app,config,db,lib}/**/*', 'MIT-LICENSE', 'Rakefile', 'README.rdoc', 'Capfile']
   s.require_path = ['lib']
   s.test_files = Dir['test/**/*']
+  s.required_ruby_version = '>= 3.2'
 end
