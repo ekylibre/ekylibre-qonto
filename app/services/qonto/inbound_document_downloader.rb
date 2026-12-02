@@ -26,11 +26,14 @@ module Qonto
       existing = Document.of(DOCUMENT_NATURE, key).first
       return existing if existing
 
+      name = @name.presence || "e-invoice-#{@remote_id}.pdf"
+      io = URI.parse(@url).open
+      # Active Storage only takes an io with its filename (not a bare StringIO/Tempfile)
       Document.create!(
         nature: DOCUMENT_NATURE,
         key: key,
-        name: @name.presence || "e-invoice-#{@remote_id}.pdf",
-        file: URI.parse(@url).open
+        name: name,
+        file: { io: io, filename: name, content_type: io.content_type }
       )
     end
 
