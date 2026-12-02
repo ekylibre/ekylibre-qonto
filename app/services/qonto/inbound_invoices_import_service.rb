@@ -5,8 +5,9 @@ module Qonto
   # records, idempotently (keyed on remote_id), and pre-reconciles the supplier
   # by SIRET so the accountant lands on a mostly-filled inbox.
   class InboundInvoicesImportService
-    def self.call(*args)
-      new(*args).call
+    # Forwards the keyword arguments (Ruby 3: *args does not carry them)
+    def self.call(...)
+      new(...).call
     end
 
     # @param invoices [Array<Hash>] normalized invoices from EInvoicing::Gateway#inbound_since

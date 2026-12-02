@@ -48,8 +48,9 @@ module Qonto
       end
     end
 
-    def self.call(*args)
-      new(*args).call
+    # Forwards the keyword arguments (Ruby 3: *args does not carry them)
+    def self.call(...)
+      new(...).call
     end
 
     def initialize(cash:, transactions:)

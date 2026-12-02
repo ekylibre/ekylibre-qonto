@@ -42,8 +42,9 @@ module Qonto
     # :id=>"6cbb638b-e428-49e0-b60b-8ba7567d144c",
     # :subject_type=>"Card"
 
-    def self.call(*args)
-      new(*args).call
+    # Forwards the keyword arguments (Ruby 3: *args does not carry them)
+    def self.call(...)
+      new(...).call
     end
 
     def initialize(cash:)
@@ -84,7 +85,10 @@ module Qonto
       def link_document(bsi, attachment)
         return nil if Document.find_by(key: attachment.id)
 
-        doc = Document.new(key: attachment.id, name: attachment.file_name, file: URI.parse(attachment.url).open)
+        io = URI.parse(attachment.url).open
+        # Active Storage only takes an io with its filename (not a bare StringIO/Tempfile)
+        doc = Document.new(key: attachment.id, name: attachment.file_name,
+                           file: { io: io, filename: attachment.file_name, content_type: io.content_type })
         bsi.attachments.create!(document: doc)
       end
 
